@@ -136,6 +136,7 @@ class LaureateAccessTest extends TestCase
         $another = User::factory()->create(['username' => 'owner_2']);
         $this->laureate($owner);
         $deleted = $this->laureate($another);
+        $this->actingAs($another);
         $deleted->update(['name' => 'Удалённый лауреат']);
         $deleted->delete();
 
