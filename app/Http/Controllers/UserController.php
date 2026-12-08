@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\\Models\\User;
+use Illuminate\\Http\\Request;
+use Illuminate\\View\\View;
 
 class UserController extends Controller
 {
@@ -17,7 +17,13 @@ class UserController extends Controller
 
     public function show(Request $request, User $user): View
     {
-        $laureates = $user->laureates()->withTrashed()->orderBy('award_year')->get();
+        $laureatesQuery = $user->laureates();
+
+        if ($request->user()->is_admin) {
+            $laureatesQuery->withTrashed();
+        }
+
+        $laureates = $laureatesQuery->orderBy('award_year')->get();
         $user->load('friends');
         $isFriend = $request->user()->friends()->whereKey($user->getKey())->exists();
 
