@@ -76,7 +76,7 @@ class LaureateAccessTest extends TestCase
         $this->assertSame('Новое имя', $laureate->fresh()->name);
         $this->delete('/laureates/'.$laureate->id)->assertRedirect();
         $this->assertSoftDeleted('laureates', ['id' => $laureate->id]);
-        $this->get('/users/'.$user->username)->assertSee('Удалён');
+        $this->get('/users/'.$user->username)->assertDontSee('Тестовый лауреат')->assertDontSee('Удалён');
     }
 
     public function test_user_cannot_edit_or_delete_another_users_laureate(): void
@@ -130,18 +130,28 @@ class LaureateAccessTest extends TestCase
         $this->assertSoftDeleted('laureates', ['id' => $laureate->id]);
     }
 
-    public function test_user_list_and_username_links_show_deleted_and_active_records(): void
+    public function test_user_list_and_username_links_hide_deleted_from_regular_users_and_show_them_to_admin(): void
     {
         $owner = User::factory()->create(['username' => 'owner_1']);
         $another = User::factory()->create(['username' => 'owner_2']);
         $this->laureate($owner);
         $deleted = $this->laureate($another);
-        $this->actingAs($another);
+        $deleted->update(['name' => 'Удалённый лауреат']);
         $deleted->delete();
 
-        $this->get('/users')->assertOk()->assertSee('/users/owner_1')->assertSee('/users/owner_2');
+        $viewer = User::factory()->create(['username' => 'viewer_1']);
+        $this->actingAs($viewer)
+            ->get('/users')->assertOk()->assertSee('/users/owner_1')->assertSee('/users/owner_2');
         $this->get('/users/owner_1')->assertOk()->assertSee('Тестовый лауреат');
-        $this->get('/users/owner_2')->assertOk()->assertSee('Удалён');
+        $this->get('/users/owner_2')->assertOk()
+            ->assertDontSee('Удалённый лауреат')
+            ->assertDontSee('Удалён');
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->get('/users/owner_2')->assertOk()
+            ->assertSee('Удалённый лауреат')
+            ->assertSee('Удалён');
+
         $this->get('/users/'.$owner->id)->assertNotFound();
     }
 }
