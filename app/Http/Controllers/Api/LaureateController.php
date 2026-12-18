@@ -46,14 +46,14 @@ class LaureateController extends Controller
 
     private function rules(bool $updating = false): array
     {
-        $required = $updating ? 'sometimes|required' : 'required';
+        $required = $updating ? ['sometimes', 'required'] : ['required'];
 
         return [
-            'name' => [$required, 'string', 'max:255'],
-            'birth_date' => [$required, 'date'],
-            'citizenship' => [$required, 'string', 'max:255'],
-            'award_year' => [$required, 'integer', 'between:1901,2100'],
-            'works' => [$required, 'array', 'min:1'],
+            'name' => [...$required, 'string', 'max:255'],
+            'birth_date' => [...$required, 'date'],
+            'citizenship' => [...$required, 'string', 'max:255'],
+            'award_year' => [...$required, 'integer', 'between:1901,2100'],
+            'works' => [...$required, 'array', 'min:1'],
             'works.*' => ['required', 'string', 'max:500'],
         ];
     }
