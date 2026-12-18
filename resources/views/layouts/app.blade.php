@@ -18,6 +18,7 @@
             @auth
                 <a class="btn btn-outline-light btn-sm" href="{{ route('feed.index') }}">Лента друзей</a>
                 <a class="btn btn-outline-light btn-sm" href="{{ route('users.index') }}">Пользователи</a>
+                <a class="btn btn-outline-light btn-sm" href="{{ route('profile.api') }}">REST API / OAuth2</a>
                 <a class="btn btn-outline-light btn-sm" href="{{ route('users.show', auth()->user()) }}">Мои лауреаты</a>
                 <span class="text-light small mx-2">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
@@ -38,7 +39,7 @@
     @yield('content')
 </main>
 <footer class="site-footer">
-    <div class="container">Терюшкова Екатерина · Лабораторная работа №5</div>
+    <div class="container">Терюшкова Екатерина · Лабораторная работа №6</div>
 </footer>
 <script src="{{ asset('js/app.js') }}"></script>
 </body>

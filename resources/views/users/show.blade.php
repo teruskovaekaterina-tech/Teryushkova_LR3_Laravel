@@ -8,6 +8,9 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('users.index') }}" class="btn btn-secondary">Все пользователи</a>
+        @if(auth()->user()->is($user))
+            <a href="{{ route('profile.api') }}" class="btn btn-olive">Мой OAuth2-токен / REST API</a>
+        @endif
         @if(!auth()->user()->is($user))
             @if($isFriend)
                 <form action="{{ route('users.unfriend', $user) }}" method="POST">

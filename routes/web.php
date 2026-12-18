@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendController;
@@ -11,6 +12,10 @@ Route::redirect('/', '/laureates');
 Route::get('/laureates', [LaureateController::class, 'index'])->name('laureates.index');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profile/api', [ApiTokenController::class, 'index'])->name('profile.api');
+    Route::post('/profile/api/tokens', [ApiTokenController::class, 'store'])->name('profile.api.tokens.store');
+    Route::delete('/profile/api/tokens/{token}', [ApiTokenController::class, 'destroy'])->name('profile.api.tokens.destroy');
+
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
 
